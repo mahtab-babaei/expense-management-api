@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from app.expenses.routes import router as expense_routes
+from app.users.routes import router as user_routes
 
 app = FastAPI(
     title="Expense Management Application",
@@ -11,3 +12,4 @@ app = FastAPI(
 )
 
 app.include_router(expense_routes)
+app.include_router(user_routes)
