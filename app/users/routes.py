@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Response
 from app.users.schemas import UserLoginSchema, UserRegisterSchema
 from sqlalchemy.orm import Session
 from app.core.database import get_db
@@ -27,7 +27,7 @@ async def user_register(request: UserRegisterSchema, db: Session = Depends(get_d
 
 
 @router.post("/login")
-async def user_login(request: UserLoginSchema, db: Session = Depends(get_db)):
+async def user_login(request: UserLoginSchema, response: Response, db: Session = Depends(get_db)):
     user_obj = db.query(UserModel).filter_by(
         username=request.username.lower()).first()
 
@@ -42,4 +42,9 @@ async def user_login(request: UserLoginSchema, db: Session = Depends(get_db)):
     access_token = generate_access_token(user_obj.id)
     refresh_token = generate_refresh_token(user_obj.id)
 
-    return JSONResponse(content={"detail": "user logged in successfuly", "access_token": access_token, "refresh_token": refresh_token})
+    response.set_cookie(key="access_token", value=access_token,
+                        httponly=True, secure=False, samesite="lax", max_age=3600)
+    response.set_cookie(key="refresh_token", value=refresh_token,
+                        httponly=True, secure=False, samesite="lax", max_age=3600*24)
+
+    return {"detail": "user logged in successfuly"}

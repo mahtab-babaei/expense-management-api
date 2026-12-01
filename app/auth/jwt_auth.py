@@ -1,6 +1,7 @@
+from fastapi import Cookie, Depends, HTTPException, status
 from datetime import datetime, timedelta
 from app.core.config import settings
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.security import HTTPBearer
 from fastapi import Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.core.database import get_db
@@ -37,37 +38,43 @@ def generate_refresh_token(user_id: int, expires_in: int = 3600 * 24) -> str:
 
 
 def get_authenticated_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
-    db: Session = Depends(get_db)
+    access_token: str | None = Cookie(default=None, alias="access_token"),
+    db: Session = Depends(get_db),
 ):
-    token = credentials.credentials
+    if not access_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Access token missing",
+        )
 
     try:
         payload = jwt.decode(
-            token, settings.JWT_SECRET_KEY, algorithms=["HS256"])
-
+            access_token, settings.JWT_SECRET_KEY, algorithms=["HS256"]
+        )
     except jwt.ExpiredSignatureError:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token has expired")
-
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token has expired"
+        )
     except jwt.InvalidTokenError:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
+        )
 
     user_id = payload.get("user_id")
-
     if not user_id:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="user_id is missing")
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="user_id is missing"
+        )
 
     if payload.get("type") != "access":
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token type")
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token type"
+        )
 
     user_obj = db.query(UserModel).filter(UserModel.id == user_id).first()
-
     if not user_obj:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found"
+        )
 
     return user_obj
