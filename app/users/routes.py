@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie
+from fastapi import APIRouter, Depends, HTTPException, status, Response, Request
 from app.users.schemas import UserLoginSchema, UserRegisterSchema
 from sqlalchemy.orm import Session
 from app.core.database import get_db
@@ -54,10 +54,12 @@ async def user_login(request: UserLoginSchema, response: Response, db: Session =
 
 @router.post("/refresh-token")
 async def user_refresh_token(
+    request: Request,
     response: Response,
-    refresh_token: str | None = Cookie(default=None),
     db: Session = Depends(get_db)
 ):
+    refresh_token = request.cookies.get("refresh_token")
+
     if not refresh_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -105,3 +107,10 @@ async def user_refresh_token(
     )
 
     return {"detail": "new access token generated successfully"}
+
+
+@router.post("/logout")
+async def user_logout(response: Response):
+    response.delete_cookie(key="access_token")
+    response.delete_cookie(key="refresh_token")
+    return {"detail": "Cookies has been deleted successfully"}

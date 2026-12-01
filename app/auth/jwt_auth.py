@@ -1,4 +1,4 @@
-from fastapi import Cookie, Depends, HTTPException, status
+from fastapi import Request, Depends, HTTPException, status
 from datetime import datetime, timedelta
 from app.core.config import settings
 from fastapi.security import HTTPBearer
@@ -38,9 +38,11 @@ def generate_refresh_token(user_id: int, expires_in: int = 3600 * 24) -> str:
 
 
 def get_authenticated_user(
-    access_token: str | None = Cookie(default=None, alias="access_token"),
+    request: Request,
     db: Session = Depends(get_db),
 ):
+    access_token = request.cookies.get("access_token")
+
     if not access_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
