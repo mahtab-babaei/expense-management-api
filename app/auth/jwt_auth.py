@@ -11,7 +11,7 @@ from app.users.models import UserModel
 security = HTTPBearer()
 
 
-def generate_access_token(user_id: int, expires_in: int = 3600) -> str:
+def generate_access_token(user_id: int, expires_in: int = 900) -> str:
     now = datetime.utcnow()
 
     payload = {

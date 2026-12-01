@@ -45,7 +45,7 @@ async def user_login(request: UserLoginSchema, response: Response, db: Session =
     refresh_token = generate_refresh_token(user_obj.id)
 
     response.set_cookie(key="access_token", value=access_token,
-                        httponly=True, secure=False, samesite="lax", max_age=3600)
+                        httponly=True, secure=False, samesite="lax", max_age=900)
     response.set_cookie(key="refresh_token", value=refresh_token,
                         httponly=True, secure=False, samesite="lax", max_age=3600*24)
 
@@ -103,7 +103,7 @@ async def user_refresh_token(
         httponly=True,
         secure=False,
         samesite="lax",
-        max_age=3600,
+        max_age=900,
     )
 
     return {"detail": "new access token generated successfully"}
