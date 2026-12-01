@@ -1,10 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Response
+from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie
 from app.users.schemas import UserLoginSchema, UserRegisterSchema
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.users.models import UserModel
 from fastapi.responses import JSONResponse
 from app.auth.jwt_auth import generate_access_token, generate_refresh_token
+import jwt
+from app.core.config import settings
 
 router = APIRouter(tags=["users"])
 
@@ -48,3 +50,58 @@ async def user_login(request: UserLoginSchema, response: Response, db: Session =
                         httponly=True, secure=False, samesite="lax", max_age=3600*24)
 
     return {"detail": "user logged in successfuly"}
+
+
+@router.post("/refresh-token")
+async def user_refresh_token(
+    response: Response,
+    refresh_token: str | None = Cookie(default=None),
+    db: Session = Depends(get_db)
+):
+    if not refresh_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token missing",
+        )
+
+    try:
+        payload = jwt.decode(
+            refresh_token, settings.JWT_SECRET_KEY, algorithms=["HS256"]
+        )
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token has expired"
+        )
+    except jwt.InvalidTokenError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
+        )
+
+    user_id = payload.get("user_id")
+    if not user_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="user_id is missing"
+        )
+
+    if payload.get("type") != "refresh":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token type"
+        )
+
+    user_obj = db.query(UserModel).filter(UserModel.id == user_id).first()
+    if not user_obj:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
+
+    access_token = generate_access_token(user_id)
+
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        max_age=3600,
+    )
+
+    return {"detail": "new access token generated successfully"}
