@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.users.models import UserModel
 from fastapi.responses import JSONResponse
+from app.auth.jwt_auth import generate_access_token, generate_refresh_token
 
 router = APIRouter(tags=["users"])
 
@@ -38,4 +39,7 @@ async def user_login(request: UserLoginSchema, db: Session = Depends(get_db)):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail="invalid password")
 
-    return JSONResponse(content={"detail": "user logged in successfuly"})
+    access_token = generate_access_token(user_obj.id)
+    refresh_token = generate_refresh_token(user_obj.id)
+
+    return JSONResponse(content={"detail": "user logged in successfuly", "access_token": access_token, "refresh_token": refresh_token})
