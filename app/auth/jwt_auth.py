@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 import jwt
 from app.users.models import UserModel
+from app.i18n.dependencies import get_current_translator
+from typing import Callable
 
 security = HTTPBearer()
 
@@ -40,13 +42,14 @@ def generate_refresh_token(user_id: int, expires_in: int = 3600 * 24) -> str:
 def get_authenticated_user(
     request: Request,
     db: Session = Depends(get_db),
+    translate: Callable[[str], str] = Depends(get_current_translator)
 ):
     access_token = request.cookies.get("access_token")
 
     if not access_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Access token missing",
+            detail=translate("Access token missing"),
         )
 
     try:
@@ -55,28 +58,28 @@ def get_authenticated_user(
         )
     except jwt.ExpiredSignatureError:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token has expired"
+            status_code=status.HTTP_401_UNAUTHORIZED, detail=translate("Token has expired")
         )
     except jwt.InvalidTokenError:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
+            status_code=status.HTTP_401_UNAUTHORIZED, detail=translate("Invalid token")
         )
 
     user_id = payload.get("user_id")
     if not user_id:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="user_id is missing"
+            status_code=status.HTTP_401_UNAUTHORIZED, detail=translate("user_id is missing")
         )
 
     if payload.get("type") != "access":
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token type"
+            status_code=status.HTTP_401_UNAUTHORIZED, detail=translate("Invalid token type")
         )
 
     user_obj = db.query(UserModel).filter(UserModel.id == user_id).first()
     if not user_obj:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found"
+            status_code=status.HTTP_401_UNAUTHORIZED, detail=translate("User not found")
         )
 
     return user_obj

@@ -1,0 +1,81 @@
+# English translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-03 12:09+0330\n"
+"PO-Revision-Date: 2026-12-03 12:03+0330\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: en <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: app/auth/jwt_auth.py:52
+msgid "Access token missing"
+msgstr "Access token missing"
+
+#: app/auth/jwt_auth.py:61 app/users/routes.py:81
+msgid "Token has expired"
+msgstr "Token has expired"
+
+#: app/auth/jwt_auth.py:65 app/users/routes.py:86
+msgid "Invalid token"
+msgstr "Invalid token"
+
+#: app/auth/jwt_auth.py:71 app/users/routes.py:93
+msgid "user_id is missing"
+msgstr "user_id is missing"
+
+#: app/auth/jwt_auth.py:76 app/users/routes.py:99
+msgid "Invalid token type"
+msgstr "Invalid token type"
+
+#: app/auth/jwt_auth.py:82 app/users/routes.py:105
+msgid "User not found"
+msgstr "User not found"
+
+#: app/expenses/routes.py:42 app/expenses/routes.py:53
+#: app/expenses/routes.py:69
+msgid "item not found"
+msgstr "item not found"
+
+#: app/users/routes.py:21
+msgid "username already exists"
+msgstr "username already exists"
+
+#: app/users/routes.py:30
+msgid "user registered successfully"
+msgstr "user registered successfully"
+
+#: app/users/routes.py:40
+msgid "user not found"
+msgstr "user not found"
+
+#: app/users/routes.py:45
+msgid "invalid password"
+msgstr "invalid password"
+
+#: app/users/routes.py:56
+msgid "user logged in successfully"
+msgstr "user logged in successfully"
+
+#: app/users/routes.py:71
+msgid "Refresh token missing"
+msgstr "Refresh token missing"
+
+#: app/users/routes.py:118
+msgid "new access token generated successfully"
+msgstr "new access token generated successfully"
+
+#: app/users/routes.py:125
+msgid "Cookies has been deleted successfully"
+msgstr "Cookies has been deleted successfully"
+

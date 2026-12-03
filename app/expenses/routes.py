@@ -5,6 +5,8 @@ from app.core.database import get_db
 from app.expenses.models import ExpenseModel
 from app.users.models import UserModel
 from app.auth.jwt_auth import get_authenticated_user
+from app.i18n.dependencies import get_current_translator
+from typing import Callable
 
 router = APIRouter(tags=["expenses"])
 
@@ -32,23 +34,23 @@ def create_new_cost(request: ExpenseCreateSchema, db: Session = Depends(get_db),
 
 
 @router.get("/expenses/{expense_id}", response_model=ExpenseResponseSchema)
-def retrieve_cost(expense_id: int = Path(gt=0), db: Session = Depends(get_db), user: UserModel = Depends(get_authenticated_user)):
+def retrieve_cost(expense_id: int = Path(gt=0), db: Session = Depends(get_db), user: UserModel = Depends(get_authenticated_user), translate: Callable[[str], str] = Depends(get_current_translator)):
     expense = db.query(ExpenseModel).filter_by(
         id=expense_id, user_id=user.id).one_or_none()
     if expense is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                            detail="item not found")
+                            detail=translate("item not found"))
     return expense
 
 
 @router.put("/expenses/{expense_id}", response_model=ExpenseResponseSchema)
-def update_cost(expense_id: int, expense_data: ExpenseUpdateSchema, db: Session = Depends(get_db), user: UserModel = Depends(get_authenticated_user)):
+def update_cost(expense_id: int, expense_data: ExpenseUpdateSchema, db: Session = Depends(get_db), user: UserModel = Depends(get_authenticated_user), translate: Callable[[str], str] = Depends(get_current_translator)):
     expense = db.query(ExpenseModel).filter_by(
         id=expense_id, user_id=user.id).one_or_none()
     if expense is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Item not found"
+            detail=translate("item not found")
         )
     expense.description = expense_data.description
     expense.amount = expense_data.amount
@@ -58,13 +60,13 @@ def update_cost(expense_id: int, expense_data: ExpenseUpdateSchema, db: Session 
 
 
 @router.delete("/expenses/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)
-def remove_cost(expense_id: int, db: Session = Depends(get_db), user: UserModel = Depends(get_authenticated_user)):
+def remove_cost(expense_id: int, db: Session = Depends(get_db), user: UserModel = Depends(get_authenticated_user), translate: Callable[[str], str] = Depends(get_current_translator)):
     expense = db.query(ExpenseModel).filter_by(
         id=expense_id, user_id=user.id).one_or_none()
     if expense is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Item not found"
+            detail=translate("item not found")
         )
 
     db.delete(expense)
