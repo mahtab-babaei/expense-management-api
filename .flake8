@@ -8,5 +8,6 @@ exclude =
     old,
     build,
     dist,
-    .venv
+    .venv,
+    venv
 max-complexity = 10
