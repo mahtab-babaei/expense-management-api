@@ -1,4 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Response, Request
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    status,
+    Response,
+    Request
+)
 from app.users.schemas import UserLoginSchema, UserRegisterSchema
 from sqlalchemy.orm import Session
 from app.core.database import get_db
@@ -14,8 +21,14 @@ router = APIRouter(tags=["users"])
 
 
 @router.post("/register")
-async def user_register(request: UserRegisterSchema, db: Session = Depends(get_db), translate: Callable[[str], str] = Depends(get_current_translator)):
-    if db.query(UserModel).filter_by(username=request.username.lower()).first():
+async def user_register(
+    request: UserRegisterSchema,
+    db: Session = Depends(get_db),
+    translate: Callable[[str], str] = Depends(get_current_translator)
+):
+    if db.query(UserModel).filter_by(
+        username=request.username.lower()
+    ).first():
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=translate("username already exists")
@@ -27,17 +40,26 @@ async def user_register(request: UserRegisterSchema, db: Session = Depends(get_d
     db.add(user_obj)
     db.commit()
 
-    return JSONResponse(content={"detail": translate("user registered successfully")})
+    return JSONResponse(
+        content={"detail": translate("user registered successfully")}
+    )
 
 
 @router.post("/login")
-async def user_login(request: UserLoginSchema, response: Response, db: Session = Depends(get_db), translate: Callable[[str], str] = Depends(get_current_translator)):
+async def user_login(
+    request: UserLoginSchema,
+    response: Response,
+    db: Session = Depends(get_db),
+    translate: Callable[[str], str] = Depends(get_current_translator)
+):
     user_obj = db.query(UserModel).filter_by(
         username=request.username.lower()).first()
 
     if not user_obj:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=translate("user not found"))
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=translate("user not found")
+        )
 
     if not user_obj.verify_password(request.password):
         raise HTTPException(
@@ -48,10 +70,21 @@ async def user_login(request: UserLoginSchema, response: Response, db: Session =
     access_token = generate_access_token(user_obj.id)
     refresh_token = generate_refresh_token(user_obj.id)
 
-    response.set_cookie(key="access_token", value=access_token,
-                        httponly=True, secure=False, samesite="lax", max_age=900)
-    response.set_cookie(key="refresh_token", value=refresh_token,
-                        httponly=True, secure=False, samesite="lax", max_age=3600*24)
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        max_age=900)
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        max_age=3600*24
+    )
 
     return {"detail": translate("user logged in successfully")}
 
@@ -102,7 +135,9 @@ async def user_refresh_token(
     user_obj = db.query(UserModel).filter(UserModel.id == user_id).first()
     if not user_obj:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail=translate("User not found"))
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=translate("User not found")
+        )
 
     access_token = generate_access_token(user_id)
 
@@ -119,7 +154,10 @@ async def user_refresh_token(
 
 
 @router.post("/logout")
-async def user_logout(response: Response, translate: Callable[[str], str] = Depends(get_current_translator)):
+async def user_logout(
+    response: Response,
+    translate: Callable[[str], str] = Depends(get_current_translator)
+):
     response.delete_cookie(key="access_token")
     response.delete_cookie(key="refresh_token")
     return {"detail": translate("Cookies has been deleted successfully")}

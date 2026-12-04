@@ -1,4 +1,11 @@
-from sqlalchemy import Column, Integer, String, Float, CheckConstraint, ForeignKey
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Float,
+    CheckConstraint,
+    ForeignKey
+)
 from app.core.database import Base
 from sqlalchemy.orm import relationship
 
@@ -18,4 +25,8 @@ class ExpenseModel(Base):
     user = relationship("UserModel", back_populates="expenses")
 
     def __repr__(self):
-        return f"expense(id={self.id}, description={self.description}, amount={self.amount})"
+        return (
+            f"expense(id={self.id}, "
+            f"description={self.description}, "
+            f"amount={self.amount})"
+        )

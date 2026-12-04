@@ -1,4 +1,4 @@
-from typing import Optional, Callable
+from typing import Callable
 from fastapi import Header
 from app.i18n.translator import get_translator
 

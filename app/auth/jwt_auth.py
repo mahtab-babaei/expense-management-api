@@ -2,7 +2,6 @@ from fastapi import Request, Depends, HTTPException, status
 from datetime import datetime, timedelta
 from app.core.config import settings
 from fastapi.security import HTTPBearer
-from fastapi import Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 import jwt
@@ -58,28 +57,33 @@ def get_authenticated_user(
         )
     except jwt.ExpiredSignatureError:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail=translate("Token has expired")
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=translate("Token has expired")
         )
     except jwt.InvalidTokenError:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail=translate("Invalid token")
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=translate("Invalid token")
         )
 
     user_id = payload.get("user_id")
     if not user_id:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail=translate("user_id is missing")
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=translate("user_id is missing")
         )
 
     if payload.get("type") != "access":
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail=translate("Invalid token type")
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=translate("Invalid token type")
         )
 
     user_obj = db.query(UserModel).filter(UserModel.id == user_id).first()
     if not user_obj:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail=translate("User not found")
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=translate("User not found")
         )
 
     return user_obj
