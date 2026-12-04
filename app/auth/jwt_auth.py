@@ -19,7 +19,7 @@ def generate_access_token(user_id: int, expires_in: int = 900) -> str:
         "type": "access",
         "user_id": user_id,
         "iat": now,
-        "exp": now + timedelta(seconds=expires_in)
+        "exp": now + timedelta(seconds=expires_in),
     }
 
     return jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm="HS256")
@@ -32,7 +32,7 @@ def generate_refresh_token(user_id: int, expires_in: int = 3600 * 24) -> str:
         "type": "refresh",
         "user_id": user_id,
         "iat": now,
-        "exp": now + timedelta(seconds=expires_in)
+        "exp": now + timedelta(seconds=expires_in),
     }
 
     return jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm="HS256")
@@ -41,7 +41,7 @@ def generate_refresh_token(user_id: int, expires_in: int = 3600 * 24) -> str:
 def get_authenticated_user(
     request: Request,
     db: Session = Depends(get_db),
-    translate: Callable[[str], str] = Depends(get_current_translator)
+    translate: Callable[[str], str] = Depends(get_current_translator),
 ):
     access_token = request.cookies.get("access_token")
 
@@ -58,32 +58,30 @@ def get_authenticated_user(
     except jwt.ExpiredSignatureError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=translate("Token has expired")
+            detail=translate("Token has expired"),
         )
     except jwt.InvalidTokenError:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=translate("Invalid token")
+            status_code=status.HTTP_401_UNAUTHORIZED, detail=translate("Invalid token")
         )
 
     user_id = payload.get("user_id")
     if not user_id:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=translate("user_id is missing")
+            detail=translate("user_id is missing"),
         )
 
     if payload.get("type") != "access":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=translate("Invalid token type")
+            detail=translate("Invalid token type"),
         )
 
     user_obj = db.query(UserModel).filter(UserModel.id == user_id).first()
     if not user_obj:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=translate("User not found")
+            status_code=status.HTTP_401_UNAUTHORIZED, detail=translate("User not found")
         )
 
     return user_obj

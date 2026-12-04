@@ -13,7 +13,7 @@ def get_translator(lang: str = "fa") -> Callable[[str], str]:
         domain="messages",  # file name(messages.mo)
         localedir=str(locales_dir),
         languages=[lang],
-        fallback=True  # if lang not found returns the original text
+        fallback=True,  # if lang not found returns the original text
     )
 
     return translation.gettext

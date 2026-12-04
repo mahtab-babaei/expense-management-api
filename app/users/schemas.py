@@ -2,17 +2,14 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class UserLoginSchema(BaseModel):
-    username: str = Field(..., max_length=250,
-                          description="username of the user")
+    username: str = Field(..., max_length=250, description="username of the user")
     password: str = Field(..., description="password of the user")
 
 
 class UserRegisterSchema(BaseModel):
-    username: str = Field(..., max_length=250,
-                          description="username of the user")
+    username: str = Field(..., max_length=250, description="username of the user")
     password: str = Field(..., description="password of the user")
-    password_confirm: str = Field(...,
-                                  description="confirm password of the user")
+    password_confirm: str = Field(..., description="confirm password of the user")
 
     @field_validator("password_confirm")
     def check_passwords_match(cls, password_confirm, validation):

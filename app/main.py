@@ -5,10 +5,11 @@ from app.users.routes import router as user_routes
 app = FastAPI(
     title="Expense Management Application",
     description="This is a expense management application with FastAPI",
-    contact={"name": "Mahtab Babaei",
-             "url": "https://github.com/mahtab-babaei",
-             "email": "mahtaab.babaei@gmail.com"
-             }
+    contact={
+        "name": "Mahtab Babaei",
+        "url": "https://github.com/mahtab-babaei",
+        "email": "mahtaab.babaei@gmail.com",
+    },
 )
 
 app.include_router(expense_routes)

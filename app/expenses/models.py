@@ -1,11 +1,4 @@
-from sqlalchemy import (
-    Column,
-    Integer,
-    String,
-    Float,
-    CheckConstraint,
-    ForeignKey
-)
+from sqlalchemy import Column, Integer, String, Float, CheckConstraint, ForeignKey
 from app.core.database import Base
 from sqlalchemy.orm import relationship
 
@@ -13,9 +6,7 @@ from sqlalchemy.orm import relationship
 class ExpenseModel(Base):
     __tablename__ = "expenses"
 
-    __table_args__ = (
-        CheckConstraint("amount > 0", name="check_amount_positive"),
-    )
+    __table_args__ = (CheckConstraint("amount > 0", name="check_amount_positive"),)
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
