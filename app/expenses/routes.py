@@ -11,6 +11,7 @@ from app.users.models import UserModel
 from app.auth.jwt_auth import get_authenticated_user
 from app.i18n.dependencies import get_current_translator
 from typing import Callable
+from app.expenses.exceptions import ExpenseNotFoundError
 
 router = APIRouter(tags=["expenses"])
 
@@ -62,8 +63,8 @@ def retrieve_cost(
         db.query(ExpenseModel).filter_by(id=expense_id, user_id=user.id).one_or_none()
     )
     if expense is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=translate("item not found")
+        raise ExpenseNotFoundError(
+            status.HTTP_404_NOT_FOUND, translate("item not found")
         )
     return expense
 
@@ -80,9 +81,8 @@ def update_cost(
         db.query(ExpenseModel).filter_by(id=expense_id, user_id=user.id).one_or_none()
     )
     if expense is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=translate("item not found")
-        )
+        raise ExpenseNotFoundError(status.HTTP_404_NOT_FOUND,
+                                   translate("item not found"))
     expense.description = expense_data.description
     expense.amount = expense_data.amount
     db.commit()
@@ -101,8 +101,8 @@ def remove_cost(
         db.query(ExpenseModel).filter_by(id=expense_id, user_id=user.id).one_or_none()
     )
     if expense is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=translate("item not found")
+        raise ExpenseNotFoundError(
+            status.HTTP_404_NOT_FOUND, translate("item not found")
         )
 
     db.delete(expense)
