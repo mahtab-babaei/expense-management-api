@@ -1,15 +1,12 @@
 from fastapi import Request, Depends, HTTPException, status
 from datetime import datetime, timedelta
 from app.core.config import settings
-from fastapi.security import HTTPBearer
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 import jwt
 from app.users.models import UserModel
 from app.i18n.dependencies import get_current_translator
 from typing import Callable
-
-security = HTTPBearer()
 
 
 def generate_access_token(user_id: int, expires_in: int = 900) -> str:
